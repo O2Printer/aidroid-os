@@ -1,0 +1,160 @@
+================================================================================
+AIDROID 1.0 (PC / x86 VERSİYONU) - SIFIRDAN ÇALIŞMA HARİTASI & YAPILACAKLAR LİSTESİ
+Hedef: GitHub Üzerinde Yapılandırma, Bulut Tabanlı Derleme ve Ventoy ile Canlı Test
+================================================================================
+
+ÖNEMLİ NOT: Bu listede hiçbir kod parçası yer almamaktadır. Elinde hiçbir araç, 
+dosya veya kurulum olmadığı varsayılarak; sıfırdan başlayıp GitHub üzerinde 
+projeyi yapılandırman ve Ventoy USB ile fiziksel bilgisayarlarda test etmen için 
+gereken tüm indirmeler, araçlar ve adım adım görevler sıralanmıştır.
+
+--------------------------------------------------------------------------------
+BÖLÜM 1: İNDİRİLECEK ARAÇLAR VE KAYNAKLAR LİSTESİ (HİÇBİRİ YOK VARSAYILARAK)
+--------------------------------------------------------------------------------
+
+A. Yerel Bilgisayar (Hazırlık ve Test Makinesi) İçin İndirilecekler:
+1. Ventoy (En güncel Windows veya Linux sürümü - resmi GitHub Releases sayfasından)
+   - Görevi: USB belleği formatlamadan çoklu ISO ve kalıcı veri alanı oluşturmak.
+2. Git (Git SCM - Windows/Linux istemcisi)
+   - Görevi: GitHub depolarıyla yerel çalışma alanını senkronize etmek.
+3. hafif Bir Metin/Kod Editörü (Örn: Notepad++, VS Code veya Geany)
+   - Görevi: Yapılandırma dosyalarını (JSON, YAML, CFG) düzenlemek.
+4. QEMU veya VirtualBox (İsteğe Bağlı Ön Test Sanallaştırıcısı)
+   - Görevi: USB belleğe yazmadan önce üretilen ISO'nun açılıp açılmadığını PC'de 
+     hızlıca görmek.
+
+B. GitHub Bulut Ortamına (Codespaces / Actions) Çekilecek Taban Kaynaklar:
+1. Minimal Taban ISO İmajı (Seçeneklerden Biri):
+   - BlissOS 14/15/16 x86_64 Minimal / FOSS Build (GApps olmayan en hafif sürüm)
+   - VEYA Android-x86 9.0-r2 (32-bit/64-bit hibrit - çok eski DDR2/DDR3 PC'ler için)
+2. İmaj Açma/Paketleme Araçları (GitHub Actions Linux ortamına kurulacak paketler):
+   - squashfs-tools (system.sfs / system.img açmak ve geri sıkıştırmak için)
+   - xorriso ve grub-pc-bin / grub-efi-amd64-bin (Bootable Hibrit ISO oluşturmak için)
+   - p7zip-full ve cpio (initrd.img / ramdisk dosyasını açıp düzenlemek için)
+3. Donanım ve Ağ Yönetim Araçları (İmaj içine gömülecek ikili dosyalar / paketler):
+   - wireless-tools (iwconfig) ve iw (Wi-Fi güç tasarrufunu kapatmak için)
+   - rfkill (Kablosuz donanım kilitlerini açmak için)
+   - pciutils (lspci) ve usbutils (lsusb) (Anakart donanım kimliklerini okumak için)
+   - evtest (Dokunmatik/fare çalışmazsa Ses/Güç/Yön tuşlarını dinlemek için)
+4. Yerel Yapay Zeka Çalıştırma Motoru ve Modelleri (Bulut Kataloğu Linkleri):
+   - llama.cpp (Android-x86 / Linux x86_64 uyumlu derlenmiş ikili çalıştırıcı)
+   - Seviye 1 (Nano-AI - 2 GB altı RAM için): SmolLM2-135M-Instruct (GGUF Q4_K_M ~85 MB)
+   - Seviye 2 (Orta AI - 4 GB RAM için): Qwen2.5-0.5B-Instruct (GGUF Q4 ~400 MB)
+   - Seviye 3 (Tam AI - 8 GB+ RAM için): Gemma-2-2B veya Llama-3.2-3B (GGUF ~1.6 GB)
+
+--------------------------------------------------------------------------------
+BÖLÜM 2: GITHUB ÜZERİNDE YAPI VE DEPO (REPOSITORY) KURULUMU
+--------------------------------------------------------------------------------
+
+GitHub'ın ücretsiz disk ve işlem limitlerini doldurmamak için tek dev depo yerine 
+3 hafif modül mantığıyla şu yapılandırmayı yapmalısın:
+
+[ ] Görev 1: GitHub Hesabı ve Ana Organizasyon/Depo Oluşturma
+    - GitHub üzerinde "aidroid-os" adında yeni bir depo (Repository) aç.
+    - Deponun boyutunu 100 MB altında tutmak için kesinlikle tam AOSP kaynak kodu 
+      YÜKLEME.
+
+[ ] Görev 2: Depo Klasör İskeletini Oluşturma
+    - Depo içinde şu 4 ana klasörü oluştur:
+      1) /workflows   -> GitHub Actions otomatik imaj derleme planları için.
+      2) /overlays    -> Taban ISO içine enjekte edilecek özel ayarlar ve servisler.
+      3) /catalog     -> Yapay zeka modelleri ve sürücü indirme linklerinin olduğu 
+                         JSON listeleri (models.json, drivers_index.json).
+      4) /ai-shell    -> Sağ dikey panel arayüzü, iletişim protokolleri ve sistem 
+                         araç köprüsü dosyaları.
+
+[ ] Görev 3: GitHub Releases Alanını Hazırlama
+    - Büyük dosyaları (hazır taban ISO, derlenmiş llama.cpp motoru, özel sürücü 
+      paketleri) Git kod deposuna değil, GitHub "Releases" (Sürümler) bölümüne 
+      taslak (Draft) olarak yükle. Böylece derleme sırasında sadece linkle çekilir.
+
+--------------------------------------------------------------------------------
+BÖLÜM 3: ADIM ADIM YAPILACAK İŞLER LİSTESİ (PC / x86 VERSİYONU)
+--------------------------------------------------------------------------------
+
+FAZ 1: TEMEL İMAJ PARÇALAMA VE HAFİFLETME (DEBLOAT)
+[ ] 1.1. Seçilen taban Android-x86 / BlissOS ISO dosyasını GitHub Actions çalışma 
+         alanına indir.
+[ ] 1.2. ISO içindeki initrd.img (ramdisk) ve system.sfs (sistem bölümü) 
+         dosyalarını aç (extract).
+[ ] 1.3. Sistemi yavaşlatan ve RAM tüketen gereksiz uygulamaları (varsayılan 
+         başlatıcı, duvar kağıtları, kullanılmayan diller, ağır medya servisleri) 
+         temizle.
+[ ] 1.4. Sistemin toplam boşta RAM tüketimini 350 MB altına çekecek şekilde 
+         arka plan servis sınırlarını yapılandır.
+
+FAZ 2: ÇEKİRDEK SEVİYESİ DONANIM VE AĞ KİLİTLERİ (BOOT MOTORU)
+[ ] 2.1. "Asla Uyumayan Wi-Fi" Kuralı: Çekirdek açılış parametrelerine (GRUB/init) 
+         PCIe güç tasarrufunu kapatan ve Wi-Fi yongasını sürekli aktif tutan 
+         sistem kuralını ekle.
+[ ] 2.2. Otomatik Ağ Bağlantısı: Açılışta kablolu ağı (Ethernet/USB Tethering) 
+         öncelikli kontrol et; yoksa etraftaki şifresiz (Open) Wi-Fi ağlarını 
+         tarayıp en güçlü sinyale otomatik bağlanacak servisi tanımla.
+[ ] 2.3. Bağlantı Doğrulama Simülasyonu: Ağa bağlanıldığı an dış dünyaya erişimi 
+         test eden 1 KB'lık hafif kontrol mekanizmasını ekle.
+[ ] 2.4. ZRAM Bellek Sıkıştırma: Cihaz RAM'i 4 GB altındaysa (özellikle 2 GB ve 
+         altı eski PC/tabletlerde) otomatik %150 ZRAM oluşturma kuralını ekle.
+
+FAZ 3: DONANIM RÖNTGENİ VE VENTOY KALICI KAYIT SİSTEMİ
+[ ] 3.1. PCI, USB ve I2C veri yollarını tarayarak ekran kartı, dokunmatik panel, 
+         ses ve ağ çiplerinin üretici/cihaz kimliklerini (Vendor/Device ID) 
+         okuyan tarama görevini yapılandır.
+[ ] 3.2. Takılı olan Ventoy USB belleğindeki "Aidroid_Data" klasörünü otomatik 
+         algılayıp bağlayan (mount) kuralı ekle.
+[ ] 3.3. Sistemde sürücüsü eksik olan donanımları tespit edip USB içindeki 
+         "hw_manifest.log" dosyasına marka/model/ID bilgisiyle yazan raporlama 
+         yapısını kur.
+[ ] 3.4. Sürücü Bulut Tamamlama: İnternet doğrulandığı an, rapordaki eksik 
+         sürücüleri "drivers_index.json" üzerinden eşleştirip resmi kaynaktan 
+         indiren ve canlı sisteme yükleyen mekanizmayı tanımla.
+
+FAZ 4: DOKUNMATİKSİZ FİZİKSEL TUŞ KONTROLÜ
+[ ] 4.1. Dokunmatik ekran veya fare sürücüsü henüz yüklenmemiş cihazlarda sistemin 
+         kilitlenmemesi için donanım tuşu dinleyicisini (evtest tabanlı) aktif et.
+[ ] 4.2. Ses Açma/Kısma (veya Yukarı/Aşağı yön) tuşlarını menüde gezinme ve 
+         Wi-Fi şifresi karakter seçimi olarak; Güç (Power) veya Enter tuşunu 
+         onaylama olarak eşle.
+
+FAZ 5: BULUT YAPAY ZEKA KATALOĞU VE AI-SHELL ENTEGRASYONU
+[ ] 5.1. "models.json" dosyasını hazırla ve içine 50-100 MB'lık Nano-AI dahil 
+         3 seviye modelin resmi indirme linklerini ve SHA-256 doğrulama 
+         anahtarlarını ekle. (Modelleri ISO içine GÖMME).
+[ ] 5.2. Cihaz RAM miktarına göre uygun modeli otomatik seçen ve buluttan 
+         indiren yöneticiyi yapılandır.
+[ ] 5.3. Sağ dikey panelde konumlanan, sistem bildirim ikonuyla hazır durumunu 
+         gösteren ve sistem araçlarını (Wi-Fi, ekran, bellek temizliği, port 
+         dinleme) yöneten AI-Shell kabuğunu varsayılan başlatıcı (Launcher) yap.
+
+FAZ 6: GITHUB ACTIONS İLE HİBRİT ISO PAKETLEME
+[ ] 6.1. Tüm değişiklikleri tekrar sıkıştırılmış sistem imajına (system.sfs) 
+         paketle.
+[ ] 6.2. Hem eski (Legacy BIOS / MBR) hem yeni (UEFI / GPT) bilgisayarlarda 
+         açılabilen hibrit "aidroid-1.0-x86.iso" dosyasını oluştur.
+[ ] 6.3. Çıktı ISO dosyasını GitHub Actions "Artifacts" veya "Releases" 
+         bölümüne otomatik yüklet.
+
+--------------------------------------------------------------------------------
+BÖLÜM 4: VENTOY USB HAZIRLAMA VE FİZİKSEL TEST ADIMLARI
+--------------------------------------------------------------------------------
+
+[ ] Test Adımı 1: Flash belleğe Ventoy kurulumunu yap.
+[ ] Test Adımı 2: Flash bellek ana dizininde "Aidroid_Data" adında bir klasör 
+                  oluştur ve içine boş "hw_manifest.log" ile hazırladığın 
+                  "models.json" dosyasını koy.
+[ ] Test Adımı 3: GitHub üzerinden derlenen "aidroid-1.0-x86.iso" dosyasını 
+                  flash belleğin ana dizinine kopyala.
+[ ] Test Adımı 4 (Eski Donanım Testi): DDR2/DDR3 RAM'li (2 GB veya altı) eski 
+                  bir masaüstü/dizüstü bilgisayarda USB'den boot et; ZRAM'in 
+                  devreye girdiğini ve 85 MB'lık Nano-AI modelinin indirilip 
+                  çalıştığını doğrula.
+[ ] Test Adımı 5 (Ağ ve Sürücü Testi): Wi-Fi kartının uyku moduna geçmediğini, 
+                  şifresiz ağa otomatik bağlandığını ve eksik sürücülerin USB 
+                  içindeki "hw_manifest.log" dosyasına yazıldığını kontrol et.
+[ ] Test Adımı 6 (Dokunmatiksiz Test): Fare/dokunmatik olmadan sadece yön/ses 
+                  ve güç/enter tuşlarıyla şifreli Wi-Fi ağına bağlanabildiğini 
+                  test et.
+
+================================================================================
+SONRAKİ AŞAMA NOTU: PC (x86) testleri başarıyla tamamlandıktan sonra aynı 
+mimari çekirdek kullanılarak Mobil/Tablet (ARM - system.img) sürümüne geçilecektir.
+================================================================================
