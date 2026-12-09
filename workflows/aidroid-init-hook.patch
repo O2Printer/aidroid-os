@@ -1,0 +1,12 @@
+--- init.sh
++++ init.sh
+@@ -439,6 +439,9 @@
+ 	init_tscal
+ 	init_ril
+ 	post_init
++	if [ -x /system/bin/aidroid-init.sh ]; then
++		/system/bin/sh /system/bin/aidroid-init.sh &
++	fi
+ }
+ 
+ function do_netconsole()

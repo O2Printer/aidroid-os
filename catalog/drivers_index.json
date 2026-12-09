@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "drivers": [],
+  "policy": "No kernel modules are downloaded or loaded automatically. Add a driver only after verifying its official source, checksum, license, target kernel ABI, and hardware match."
+}

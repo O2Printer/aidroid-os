@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "smollm2-135m-q4-k-m",
+      "name": "SmolLM2-135M-Instruct Q4_K_M",
+      "filename": "SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "minimum_ram_mb": 512,
+      "size_bytes": 105454432,
+      "sha256": "2e8040ceae7815abe0dcb3540b9995eaa1fa0d2ca9e797d0a635ae4433c68c2d",
+      "url": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/d255afaffd3441b95abca9b5cc4c819b93f66936/SmolLM2-135M-Instruct-Q4_K_M.gguf",
+      "model_page": "https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF"
+    },
+    {
+      "id": "qwen2.5-0.5b-q4-k-m",
+      "name": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "filename": "Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+      "minimum_ram_mb": 3072,
+      "size_bytes": 397808192,
+      "sha256": "6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653",
+      "url": "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/21ef23001f314d0895bd8439b08157c2d4cd9bb7/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+      "model_page": "https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF"
+    },
+    {
+      "id": "qwen2.5-1.5b-q4-k-m",
+      "name": "Qwen2.5-1.5B-Instruct Q4_K_M",
+      "filename": "Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "minimum_ram_mb": 4097,
+      "size_bytes": 986048768,
+      "sha256": "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
+      "url": "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/d6f592509429a0f25fc337a6d05065356c40d2b2/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
+      "model_page": "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF"
+    }
+  ]
+}

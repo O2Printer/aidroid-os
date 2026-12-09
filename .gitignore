@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+/build/
+/models/
+/iso_in/
+/iso_extract/
+/system_mount/
+/build_tmp/
+/iso_out/
+/ndk/

@@ -1,0 +1,75 @@
+name: Build x86 ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_iso_url:
+        description: HTTPS URL of the bootable Android-x86/BlissOS base ISO
+        required: true
+        type: string
+      base_iso_sha256:
+        description: Expected SHA-256 of the downloaded base ISO
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aidroid-x86-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install ISO tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xorriso
+
+      - name: Download and verify base ISO
+        env:
+          BASE_ISO_URL: ${{ inputs.base_iso_url }}
+          BASE_ISO_SHA256: ${{ inputs.base_iso_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_ISO_URL" == https://* ]] || {
+            echo "The base ISO URL must use HTTPS." >&2
+            exit 1
+          }
+          [[ "$BASE_ISO_SHA256" =~ ^[[:xdigit:]]{64}$ ]] || {
+            echo "The base ISO SHA-256 must contain exactly 64 hexadecimal characters." >&2
+            exit 1
+          }
+          mkdir -p build
+          curl --fail --location --retry 3 --connect-timeout 20 \
+            --max-filesize 4294967296 \
+            --output build/base.iso "$BASE_ISO_URL"
+          size=$(stat -c '%s' build/base.iso)
+          (( size > 0 && size <= 4294967296 )) || {
+            echo "The downloaded ISO is empty or exceeds the 4 GiB limit." >&2
+            exit 1
+          }
+          actual_sha256=$(sha256sum build/base.iso | cut -d ' ' -f 1)
+          [[ "${actual_sha256,,}" == "${BASE_ISO_SHA256,,}" ]] || {
+            echo "Base ISO checksum mismatch." >&2
+            exit 1
+          }
+
+      - name: Package ISO
+        run: |
+          set -euo pipefail
+          bash workflows/build-x86.sh build/base.iso build/aidroid-1.0-x86.iso
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aidroid-1.0-x86
+          path: build/aidroid-1.0-x86.iso
+          if-no-files-found: error
+          retention-days: 14

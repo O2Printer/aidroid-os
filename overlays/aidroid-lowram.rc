@@ -1,0 +1,9 @@
+on boot
+    stop vendor.bluetooth-1-0
+    stop media
+    stop mediaextractor
+    stop mediadrm
+    stop mediametrics
+    setprop persist.sys.gps.enabled 0
+    setprop persist.sys.nfc.enabled 0
+    setprop persist.sys.print.enabled 0
